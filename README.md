@@ -15,7 +15,7 @@ Frames captured during a live run on 26 Dec 2026: the agent was given `asana.com
 Where the live agent runs:
 - **Hosted version** (Claude page, live agent on for signed-in Claude users): https://claude.ai/artifact/GyeTFkJ2118Qy8wUppnCwp
 - **Locally**, with `ANTHROPIC_API_KEY` in `.env` (see *Run it*).
-- The **GitHub Pages copy** (https://harshita-dev-11.github.io/composio-oauth-guides/) is static: it shows the library and saved guides, and points to the hosted version for new lookups.
+- The **GitHub Pages copy** (https://harshita-dev-11.github.io/composio-oauth-guides/) is static: it shows the library and saved guides. Looking up a new app there opens the hosted version with the app already filled in, and the agent starts writing the guide straight away.
 
 ## What it does
 
