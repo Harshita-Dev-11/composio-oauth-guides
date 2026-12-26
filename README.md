@@ -13,9 +13,9 @@ Approach note: [`docs/approach-note.pdf`](docs/approach-note.pdf) · Development
 Frames captured during a live run on 26 Dec 2026: the agent was given `asana.com`, read Asana's current developer docs and wrote a full guide in about a minute. That guide is saved in `data/guides.json`.
 
 Where the live agent runs:
-- **Public site** (https://harshita-dev-11.github.io/composio-oauth-guides/): type any app or website. The page calls the project server hosted on Render's free plan, which researches the provider's docs and writes the guide. The free server sleeps when idle, so the first lookup after a quiet spell can take up to a minute longer while it wakes.
-- **Locally**, with `ANTHROPIC_API_KEY` in `.env` (see *Run it*).
-- To protect API credit, the server allows 5 new guides per visitor per hour and 60 per day; saved and library guides are unlimited.
+- **Locally**, with `ANTHROPIC_API_KEY` in `.env` (see *Run it*): any app name or website produces a new guide in about a minute.
+- **Optional hosting:** `render.yaml` deploys the same server on Render's free plan (see *Deploy*). The server accepts calls from the GitHub Pages site and limits new guides to 5 per visitor per hour and 60 per day to protect API credit.
+- The **GitHub Pages copy** (https://harshita-dev-11.github.io/composio-oauth-guides/) is static: it shows the library and saved guides; the recording above shows the live flow.
 
 ## What it does
 
@@ -38,7 +38,7 @@ In VS Code: open the folder, open `server.js`, press **F5** and choose **Node.js
 
 Without a key, the library and saved guides still work; only the live lookup is turned off.
 
-## Deploy (Render, free plan)
+## Deploy (optional: Render, free plan)
 
 `render.yaml` describes the service. In Render: **New → Blueprint**, pick this repository, then paste `ANTHROPIC_API_KEY` when asked. Render runs `node server.js` and checks `/api/health`. Guides written on the server are kept until it restarts; the ones committed in `data/guides.json` are always there.
 
