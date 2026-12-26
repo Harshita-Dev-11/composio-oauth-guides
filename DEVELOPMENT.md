@@ -90,7 +90,7 @@ All guides, hand-written or generated, share one structure. This keeps the page,
 Field decisions:
 - **`timeline` uses ranges (`lo`, `hi`)**, because provider SLAs are ranges and real waits vary. `unit: "none"` marks a step with no wait; `null` values mark "no published time" and render as a striped bar.
 - **`who` on every step and phase** (agent, you, both, none) answers the brief's "what can an agent do vs. where a human takes over" at the level of individual steps, not as a general statement.
-- **`evidence.tested` is always empty** in this version (see section 6).
+- **`evidence.tested`** lists only what was done hands-on. It is filled for GitHub and empty elsewhere; the server always empties it for generated guides (see section 6).
 
 ---
 
@@ -157,6 +157,8 @@ The agent is asked to read the provider's current official developer docs and re
 | 10 | Wrote the README, approach note and this document. |
 | 11 | Cross-checked the build against the brief. Added the Start here / Next step box and step tick-offs, so a developer always sees what to do next. |
 | 12 | Re-checked key figures against current provider sources and corrected three guides: Zoom (December 2026 review response times and beta sharing limits), HubSpot (initial listing review within 10 business days) and Google (brand verification of 2–3 business days). |
+| 13 | Registered a test GitHub OAuth app to check the guide by doing; corrected the redirect URI limit and added the consent-screen trust labels. |
+| 14 | Ran the live agent on asana.com and recorded it as a demo for the README. |
 
 ---
 
@@ -172,12 +174,26 @@ The agent is asked to read the provider's current official developer docs and re
 | Path traversal attempt on static files returns 404 | Passed |
 | Server reads `.env` and reports agent status on `/api/health` | Passed |
 | Live agent against the real Claude API (hosted version, Calendly) | Passed: about 30 seconds, full guide, 10 sources, 6 uncertain items |
+| Live agent, second run (hosted version, input `asana.com`) | Passed: about a minute, full guide, 10 sources, 6 uncertain items; recorded in `docs/evidence/live-agent-demo.gif` |
+| Live agent, second run (hosted version, input `asana.com`) | Passed: about a minute, full guide, 10 sources, 6 uncertain items; recorded in `docs/evidence/live-agent-demo.gif` |
 | Live agent against the real Claude API from the local server | Not yet run; needs an API key in `.env` |
 | Mobile layout (headless phone-size viewport) | Checked visually |
 | Next step box updates when a step is ticked, and progress survives a reload | Passed |
 | Static copy on GitHub Pages loads the library and the saved Calendly guide without the server | Passed |
 
-**What "tested" does not cover:** no OAuth app was registered or submitted for review with any provider. All provider-side claims are sourced from documentation, not verified by doing.
+**Hands-on provider test (GitHub, 26 Dec 2026):**
+
+| Check | Result |
+|---|---|
+| Register an OAuth app | Created instantly, Client ID issued, no review step |
+| Registration form | Up to 10 redirect URIs, optional wildcard matching, Expire user access tokens on by default |
+| Client secret | None until generated on the app page |
+| Authorize URL with registered redirect URI | Consent screen shown immediately, with trust labels for a new app (not owned by GitHub, created less than a day ago, fewer than 10 users); authorization not completed |
+| Authorize URL with unregistered redirect URI | Rejected: "The redirect_uri is not associated with this application" |
+
+This test corrected the guide, which had said OAuth apps allow only one callback URL. Screenshot: `docs/evidence/github-consent-screen.jpg`.
+
+**What "tested" does not cover:** the other seven providers were not tested hands-on, because they need business accounts, paid partner programmes or review submissions. Their claims are sourced from documentation.
 
 ---
 
