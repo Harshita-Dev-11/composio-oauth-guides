@@ -1,0 +1,204 @@
+{
+  "calendly": {
+    "agent": [
+      "Write the OAuth 2.1 Authorization Code + PKCE flow, the token exchange and refresh logic",
+      "Map agent tools to the API v2 endpoints and the scope each one requires",
+      "Set up webhook subscriptions and signature checks with the signing key",
+      "Optionally add a client for Calendly's hosted MCP server using Dynamic Client Registration"
+    ],
+    "blockers": [
+      {
+        "fix": "Use an HTTPS redirect URI for Production, and keep localhost for the Sandbox app.",
+        "issue": "A Production app rejects an http:// or localhost redirect URI"
+      },
+      {
+        "fix": "Turn the scope on in the app's settings, request it in the authorize URL, confirm the user granted it, and have the user reauthorize if the scope was added later.",
+        "issue": "Authorization is rejected, or calls return 403 for missing scopes"
+      },
+      {
+        "fix": "Use exactly the one registered URI in both the authorize and token requests, and exchange the code within 10 minutes.",
+        "issue": "Redirect URI mismatch, or an authorization code that has expired"
+      },
+      {
+        "fix": "Generate a code_verifier, then send the code_challenge with code_challenge_method=S256 and the verifier at token exchange.",
+        "issue": "The PKCE requirement is missing or wrong"
+      },
+      {
+        "fix": "Check the user's Calendly plan and role. Organization-level data may need an admin, and webhooks may need a paid tier (not confirmed in official docs).",
+        "issue": "Organization-wide or webhook endpoints fail for some users"
+      }
+    ],
+    "category": "Scheduling",
+    "checked": "26 Dec 2026",
+    "difficulty": 1,
+    "evidence": {
+      "sourced": [
+        {
+          "t": "Creating an OAuth app",
+          "u": "https://developer.calendly.com/docs/authentication/creating-an-oauth-app"
+        },
+        {
+          "t": "Creating an OAuth App (legacy page)",
+          "u": "https://developer.calendly.com/creating-an-oauth-app"
+        },
+        {
+          "t": "Authorization Scopes",
+          "u": "https://developer.calendly.com/docs/authentication/scopes"
+        },
+        {
+          "t": "How to access Calendly data on behalf of authenticated users",
+          "u": "https://developer.calendly.com/how-to-access-calendly-data-on-behalf-of-authenticated-users"
+        },
+        {
+          "t": "Introduction to the API",
+          "u": "https://developer.calendly.com/docs/getting-started/introduction.md"
+        },
+        {
+          "t": "Calendly MCP Server",
+          "u": "https://developer.calendly.com/calendly-mcp-server"
+        },
+        {
+          "t": "Changelog: Developer Portal Self Service App Management (Feb 28, 2023)",
+          "u": "https://developer.calendly.com/release-notes/2023/2/28"
+        },
+        {
+          "t": "Partner Inquiry",
+          "u": "https://calendly.com/partners/contact"
+        },
+        {
+          "t": "Community: I can't redirect (forum, used only to confirm the HTTPS rule for Production)",
+          "u": "https://community.calendly.com/api-webhook-help-61/i-can-t-redirect-935"
+        },
+        {
+          "t": "Calendly MCP Overview",
+          "u": "https://developer.calendly.com/docs/mcp/calendly-mcp-server?use_case=bi"
+        }
+      ],
+      "tested": [],
+      "uncertain": [
+        "No official page explicitly says 'no review required'; this is inferred from the self-service create and edit flow. One third-party blog (Activepieces) mentions requesting a production app and a review, which no official page confirms.",
+        "Calendly publishes no times for any step, and no forum reports of approval waits were found.",
+        "The full scope catalog may be longer than the search snippets showed (for example webhooks:read/write, meeting_recaps, shares:read). Check the live Scopes page.",
+        "The rate limits (about 50 requests per minute per user on Free and 500 on paid plans) come from a third-party article, not official docs.",
+        "Whether webhooks need a paid plan (Standard or higher) comes from a third-party listing.",
+        "Whether developer accounts must sign in with GitHub or Google, versus the in-app Developer menu, is changing while accounts are being moved."
+      ]
+    },
+    "human": [
+      "Sign in to Calendly Developer tools and create the Sandbox and Production OAuth apps",
+      "Choose and turn on scopes in the app settings",
+      "Store the client secret and signing key securely, since they may be shown only once",
+      "Host an HTTPS callback URL for Production",
+      "Optionally submit a partnership inquiry to Calendly"
+    ],
+    "id": "calendly",
+    "label": "Easy",
+    "name": "Calendly",
+    "nuances": [
+      "Calendly's docs say to use OAuth for public apps that many Calendly users will use. Personal access tokens are for a single account.",
+      "Sandbox and Production are separate apps with separate credentials. Calendly recommends building in Sandbox and creating a second app for real customer data.",
+      "Users can decline individual scopes during install. Asking for more scopes later means the user has to reauthorize.",
+      "Apps and personal access tokens created before scoped permissions keep full access. New apps are denied by default.",
+      "API access depends on the user's Calendly subscription and role. Organization-wide endpoints may need admin privileges.",
+      "Calendly also runs a hosted MCP server at mcp.calendly.com. It uses OAuth 2.1 with PKCE and Dynamic Client Registration, so no pre-registered app is needed, but it only issues the scopes mcp:scheduling:read and mcp:scheduling:write.",
+      "Docs and third-party guides show two sets of endpoints: auth.calendly.com/oauth/* and calendly.com/oauth/* (the second appears in authorization-server metadata).",
+      "API v1 was reportedly shut down on August 27, 2025 (third-party source). Use API v2 only."
+    ],
+    "ready": {
+      "own": "Under an hour for a Sandbox app (rough estimate; Calendly publishes no setup time)",
+      "public": "Same day once a Production app with an HTTPS redirect URI exists, because Calendly's docs describe no review step (not tested)"
+    },
+    "requirements": [
+      "A Calendly account that can open Developer tools (Profile menu > Developer); accounts that haven't been moved yet use developer.calendly.com",
+      "An OAuth app registered with exactly one redirect URI",
+      "A Production app whose redirect URI uses HTTPS; Sandbox apps also accept http://localhost",
+      "PKCE with S256 as the code_challenge_method, plus a specific redirect_uri, for all apps (web or native)",
+      "Scopes turned on in the app's settings; new apps get no API access until scopes are explicitly selected",
+      "Server-side storage for the client secret, access tokens and refresh tokens",
+      "Optional: the webhook signing key, if you use webhooks:write"
+    ],
+    "site": "calendly.com",
+    "steps": [
+      {
+        "d": "In Calendly, open the Profile menu and select Developer. If that option is missing, your account hasn't been moved yet, so manage OAuth apps at developer.calendly.com.",
+        "t": "Open Developer tools",
+        "who": "you"
+      },
+      {
+        "d": "On the OAuth apps tab, select Create OAuth app, enter a name, choose Sandbox and enter one redirect URI (localhost HTTP is allowed). Copy the Client ID, Client Secret and webhook signing key; third-party guides say the secret is shown only once.",
+        "t": "Create a Sandbox OAuth app",
+        "who": "you"
+      },
+      {
+        "d": "Pick only what the agent needs, for example users:read, scheduled_events:read, event_types:read, availability:read, scheduling_links:write or shares:write, and webhooks:write. A :write scope includes the matching :read scope in the same area.",
+        "t": "Select minimal scopes",
+        "who": "both"
+      },
+      {
+        "d": "Send the user in a browser to https://auth.calendly.com/oauth/authorize with client_id, response_type=code, redirect_uri, the space-separated scope list and a PKCE S256 code_challenge. Exchange the code at the token endpoint within 10 minutes.",
+        "t": "Implement the OAuth flow",
+        "who": "agent"
+      },
+      {
+        "d": "Access tokens expire after 2 hours. Use the refresh token to get a new one; refresh tokens don't expire until they are used. Call GET /users/me to check that the connection works.",
+        "t": "Handle tokens",
+        "who": "agent"
+      },
+      {
+        "d": "Create a second app with environment type Production and an HTTPS redirect URI, then update your client ID, secret and URI settings. No submission step is documented.",
+        "t": "Create the Production app",
+        "who": "you"
+      },
+      {
+        "d": "To appear in Calendly's integrations directory or start a partnership, use the partner inquiry form at calendly.com/partners/contact. This isn't required for outside users to authorize.",
+        "t": "Optionally pursue a partnership or listing",
+        "who": "you"
+      }
+    ],
+    "timeline": [
+      {
+        "hi": null,
+        "lo": null,
+        "phase": "Get developer access (in Calendly: Profile menu > Developer, or developer.calendly.com for accounts that haven't been moved yet)",
+        "unit": "self-serve, no published time",
+        "who": "you"
+      },
+      {
+        "hi": null,
+        "lo": null,
+        "phase": "Create a Sandbox OAuth app (localhost HTTP redirect allowed) and choose scopes",
+        "unit": "self-serve, no published time",
+        "who": "both"
+      },
+      {
+        "hi": null,
+        "lo": null,
+        "phase": "Build and test Authorization Code + PKCE (S256), token refresh and API calls",
+        "unit": "depends on your build",
+        "who": "agent"
+      },
+      {
+        "hi": null,
+        "lo": null,
+        "phase": "Create a separate Production OAuth app with an HTTPS redirect URI",
+        "unit": "self-serve, no published time",
+        "who": "you"
+      },
+      {
+        "hi": null,
+        "lo": null,
+        "phase": "Calendly app review or verification",
+        "unit": "none documented in official docs",
+        "who": "none"
+      },
+      {
+        "hi": null,
+        "lo": null,
+        "phase": "Optional: partnership or Calendly integrations directory listing",
+        "unit": "not published; Calendly says it will reach out if there is a fit",
+        "who": "you"
+      }
+    ],
+    "verdict": "Calendly is easy to connect. It offers public OAuth 2.1 with self-service app management, and its official docs describe no app review, verification, security assessment or required marketplace listing. The main gate is setup, not approval: you need a separate Production app with an HTTPS redirect URI, each scope you request must be turned on in the app's settings first, and what each user can reach also depends on their Calendly plan and role."
+  }
+}
