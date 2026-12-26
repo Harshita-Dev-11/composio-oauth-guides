@@ -200,5 +200,228 @@
       }
     ],
     "verdict": "Calendly is easy to connect. It offers public OAuth 2.1 with self-service app management, and its official docs describe no app review, verification, security assessment or required marketplace listing. The main gate is setup, not approval: you need a separate Production app with an HTTPS redirect URI, each scope you request must be turned on in the app's settings first, and what each user can reach also depends on their Calendly plan and role."
+  },
+  "asana-oauth": {
+    "agent": [
+      "Write the authorization-code flow, token exchange, refresh and revoke logic against the documented endpoints",
+      "Pick the smallest scope set by mapping the agent's API calls to the OAuth scopes table",
+      "Handle token expiry (1 hour) and errors such as forbidden_scopes, missing scope and unavailable workspace",
+      "Build a reauthorization prompt for when more scopes are needed",
+      "Draft App Directory listing copy and a self-QA checklist if a listing is wanted"
+    ],
+    "blockers": [
+      {
+        "fix": "In Manage distribution, choose Any workspace, or add the user's workspace under Specific workspaces (at least one must be selected).",
+        "issue": "Error: This app is not available to your Asana workspace or organization"
+      },
+      {
+        "fix": "Register every requested scope under OAuth > Permission scopes, or disable Full permissions if default identity scopes are rejected. Make the scope parameter match the registered list exactly.",
+        "issue": "forbidden_scopes error during authorization"
+      },
+      {
+        "fix": "Check the OAuth scopes page for coverage. If an endpoint has no scope, turn on Full permissions for that app and have users authorize again.",
+        "issue": "403 missing-scope errors on endpoints with no granular scope (for example, writing stories or comments, according to a forum report)"
+      },
+      {
+        "fix": "Have the user send an approval request from the consent screen, and give the admin documentation on the app's purpose, scopes and data handling.",
+        "issue": "A customer's Enterprise admin has blocked the app or turned on app approval mode"
+      },
+      {
+        "fix": "Register the exact callback URL (scheme, host and path) in the OAuth tab before testing.",
+        "issue": "Redirect URI mismatch"
+      },
+      {
+        "fix": "Self-test before submitting. Meet the security checklist for app components: verify signatures, reject expired requests, validate state and set CORS headers. Use accurate listing copy.",
+        "issue": "App Directory submission takes a long time or is rejected (only if listing)"
+      }
+    ],
+    "category": "Project and work management",
+    "checked": "26 Dec 2026",
+    "difficulty": 1,
+    "evidence": {
+      "sourced": [
+        {
+          "t": "OAuth (Asana Developers)",
+          "u": "https://developers.asana.com/docs/oauth"
+        },
+        {
+          "t": "OAuth scopes (Asana Developers)",
+          "u": "https://developers.asana.com/docs/oauth-scopes"
+        },
+        {
+          "t": "Share your app (Asana Developers)",
+          "u": "https://developers.asana.com/docs/share-your-app"
+        },
+        {
+          "t": "Publish your app (Asana Developers)",
+          "u": "https://developers.asana.com/docs/publish-your-app"
+        },
+        {
+          "t": "Build an app with Asana (Asana Developers)",
+          "u": "https://developers.asana.com/docs/overview"
+        },
+        {
+          "t": "Building app components (Asana Developers)",
+          "u": "https://developers.asana.com/docs/building-app-components"
+        },
+        {
+          "t": "Update your app (Asana Developers)",
+          "u": "https://developers.asana.com/docs/update-your-app"
+        },
+        {
+          "t": "Integrating with Asana's MCP Server (Asana Developers)",
+          "u": "https://developers.asana.com/docs/integrating-with-asanas-mcp-server"
+        },
+        {
+          "t": "Developer Terms (Asana)",
+          "u": "https://asana.com/terms/developer-terms"
+        },
+        {
+          "t": "Workspace-specific app and API blocking (Asana Forum changelog)",
+          "u": "https://forum.asana.com/t/upcoming-workspace-specific-app-and-api-blocking/754962"
+        }
+      ],
+      "tested": [],
+      "uncertain": [
+        "Asana publishes no App Directory review time. The Publish your app page only says apps with app components may take longer.",
+        "The exact current list and number of granular scopes was not fully confirmed; the official OAuth scopes page is subject to revision.",
+        "Whether story or comment write scopes exist now is unconfirmed. The missing-scope report comes from an older forum thread.",
+        "Which plans include app approval mode and app blocking (reported as Enterprise and Enterprise+) comes from third-party sources, not confirmed official docs.",
+        "Refresh-token lifetime and limits on the number of apps per account were not confirmed.",
+        "Whether Asana ever reviews Any workspace apps that are not listed is unclear. The Developer Terms allow security reviews at Asana's discretion but give no timing."
+      ]
+    },
+    "human": [
+      "Create the app in the Asana developer console and accept the API and Developer Terms",
+      "Register redirect URLs and select permission scopes in the console",
+      "Store the client ID and secret securely",
+      "Switch Manage distribution to Any workspace when ready for outside users",
+      "Optionally complete Submit for review for the App Directory and handle any Asana security or QA review",
+      "Work with customer admins whose organizations require app approval"
+    ],
+    "id": "asana-oauth",
+    "label": "Easy",
+    "name": "Asana",
+    "nuances": [
+      "Distribution is Specific workspaces or Any workspace. Only Any workspace lets outside users authorize, and it does not require review.",
+      "An App Directory listing is optional and only helps users find the app. OAuth works for outside users without a listing.",
+      "Granular scopes use the resource:action format (read, write, delete) and do not imply each other; for example, write does not grant read.",
+      "Asana says granular scopes do not yet exist for every endpoint. Full permissions is the fallback, but it gives broad access.",
+      "Requesting the default identity scopes when the app is not allowed to returns a forbidden_scopes error. The documented fix is to disable Full permissions under OAuth > Permission scopes.",
+      "If no scope parameter is sent, the default scope is used only when the app was originally registered with Full permissions.",
+      "To get more permissions, users must authorize the app again with the updated scope list.",
+      "Access tokens expire after 1 hour, so refresh-token handling is required.",
+      "Published apps cannot be edited directly. Changes require duplicating the app and submitting it for review again.",
+      "Asana's Developer Terms allow Asana to run security reviews of apps, including MCP clients, at times it chooses.",
+      "Users can authorize in workspaces where the app is not blocked. The consent screen shows where it is blocked and links to an approval request.",
+      "Switching from Any workspace back to Specific workspaces blocks new authorizations from users outside the selected workspaces."
+    ],
+    "ready": {
+      "own": "Usually under an hour. It is self-serve in the developer console, and Asana publishes no wait time.",
+      "public": "Immediately after distribution is set to Any workspace. No Asana review is needed unless the app is submitted to the App Directory, and Asana does not publish a review time for that."
+    },
+    "requirements": [
+      "An Asana account that can create apps in the developer console (app.asana.com/0/my-apps)",
+      "Agreement to the Asana API and Developer Terms when creating the app",
+      "At least one redirect URL registered under the OAuth tab (HTTPS for production)",
+      "Permission scopes registered in the console before they are requested at authorization time",
+      "Manage distribution set to Any workspace so users outside the developer's workspaces can authorize",
+      "For an App Directory listing only: distribution set to Any workspace, a completed Submit for review form and listing materials"
+    ],
+    "site": "asana.com",
+    "steps": [
+      {
+        "d": "Sign in at app.asana.com/0/my-apps, click Create new app, give it a name users will recognize on the consent screen, and accept the API terms. For connections to Asana's MCP server, choose the MCP app type.",
+        "t": "Create the app",
+        "who": "you"
+      },
+      {
+        "d": "In the OAuth tab, click Add redirect URL and add the agent's callback URL exactly as the code sends it.",
+        "t": "Add redirect URLs",
+        "who": "both"
+      },
+      {
+        "d": "Under OAuth > Permission scopes, pick granular scopes such as tasks:read, tasks:write, projects:read, users:read and workspaces:read, plus openid, email and profile if identity is needed. Turn on Full permissions only if a required endpoint has no scope yet.",
+        "t": "Select permission scopes",
+        "who": "both"
+      },
+      {
+        "d": "Copy the client ID and client secret from the OAuth tab and store them in the agent's secret store, not in source code.",
+        "t": "Copy credentials",
+        "who": "you"
+      },
+      {
+        "d": "Send users to https://app.asana.com/-/oauth_authorize with a scope list, exchange the code at https://app.asana.com/-/oauth_token, validate state, and refresh access tokens because they expire after 1 hour. Use https://app.asana.com/-/oauth_revoke to disconnect.",
+        "t": "Implement the OAuth flow",
+        "who": "agent"
+      },
+      {
+        "d": "Under Manage distribution, choose Specific workspaces and select at least one workspace. If none is selected, users get an error saying the app is not available.",
+        "t": "Test with Specific workspaces",
+        "who": "both"
+      },
+      {
+        "d": "Switch Manage distribution to Any workspace. Users from any Asana workspace can then authorize through the link, with no Asana review.",
+        "t": "Open to outside users",
+        "who": "you"
+      },
+      {
+        "d": "With Any workspace distribution, complete the Submit for review page. Apps that use app components go through an extra security and QA review.",
+        "t": "Optionally publish to the App Directory",
+        "who": "you"
+      }
+    ],
+    "timeline": [
+      {
+        "hi": null,
+        "lo": null,
+        "phase": "Create the app in the developer console (app.asana.com/0/my-apps) and get the client ID and secret",
+        "unit": "immediate, self-serve",
+        "who": "you"
+      },
+      {
+        "hi": null,
+        "lo": null,
+        "phase": "Set redirect URLs and choose permission scopes under OAuth",
+        "unit": "immediate, self-serve",
+        "who": "both"
+      },
+      {
+        "hi": null,
+        "lo": null,
+        "phase": "Test in the developer's own workspace using Specific workspaces distribution",
+        "unit": "immediate, self-serve",
+        "who": "both"
+      },
+      {
+        "hi": null,
+        "lo": null,
+        "phase": "Set Manage distribution to Any workspace so outside users can authorize",
+        "unit": "immediate, no review",
+        "who": "you"
+      },
+      {
+        "hi": null,
+        "lo": null,
+        "phase": "Optional: submit to the App Directory (Submit for review)",
+        "unit": "no published timeline",
+        "who": "you"
+      },
+      {
+        "hi": null,
+        "lo": null,
+        "phase": "Optional: security and QA review for apps that use app components",
+        "unit": "no published timeline; Asana says it may take longer",
+        "who": "none"
+      },
+      {
+        "hi": null,
+        "lo": null,
+        "phase": "Customer admin approval in organizations that block apps or require app approval",
+        "unit": "depends on each customer's admin",
+        "who": "none"
+      }
+    ],
+    "verdict": "Asana has public, self-serve OAuth 2.0 (authorization code flow with refresh tokens), and no Asana review is needed before outside users can authorize: setting Manage distribution to Any workspace lets any Asana user with the authorization link connect. The main gates are not Asana approvals: granular scopes do not yet cover every endpoint, and Enterprise customer admins can block apps or require approval for them in their own organizations. Listing in the App Directory is optional and reviewed, and apps that use app components also get a security and QA review."
   }
 }
