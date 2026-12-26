@@ -1,4 +1,4 @@
-// Library data: researched from official provider documentation, last checked 26 Dec 2026.
+// Library data: researched from official provider documentation, last checked 26 Dec 2026. GitHub was also tested hands-on.
 // who: "agent" = an agent can do it, "you" = a human with the account must do it, "both" = agent prepares, human confirms.
 window.GUIDES = [
 {
@@ -6,20 +6,20 @@ window.GUIDES = [
  verdict:"Ready in about 10 minutes. An OAuth app needs no review or approval: any GitHub user can authorize it as soon as it exists.",
  ready:{own:"10 minutes", public:"10 minutes (no review)"},
  timeline:[{phase:"Register the app",lo:0.2,hi:0.5,unit:"hours",who:"both"},{phase:"Provider approval",lo:0,hi:0,unit:"none",who:"none"},{phase:"Org owner approval (only if the org restricts OAuth apps)",lo:1,hi:72,unit:"hours",who:"you"}],
- requirements:["A GitHub account (personal, or admin of the organization that will own the app)","Homepage URL and one authorization callback URL","Scopes are requested at authorization time, not on the registration form"],
+ requirements:["A GitHub account (personal, or admin of the organization that will own the app)","Homepage URL and at least one redirect URI (up to 10 allowed)","Scopes are requested at authorization time, not on the registration form"],
  steps:[
   {t:"Choose OAuth app or GitHub App",who:"agent",d:"GitHub recommends a GitHub App for new builds: fine-grained repository permissions, short-lived tokens and several callback URLs. Pick an OAuth app only if you need classic user scopes."},
   {t:"Open Settings > Developer settings > OAuth apps > New OAuth App",who:"you",d:"Requires being signed in as the owning account or org admin."},
-  {t:"Fill in name, homepage URL, description and callback URL",who:"agent",d:"An agent can prepare these values from your product details; only public information belongs here."},
+  {t:"Fill in name, homepage URL, description and redirect URIs",who:"agent",d:"An agent can prepare these values from your product details; only public information belongs here. Leave wildcard matching off unless you control every matching URL."},
   {t:"Enable Device Flow if the agent runs without a browser",who:"you",d:"Needed for CLI or headless agents that use the device authorization grant."},
-  {t:"Generate a client secret and store it in a secrets manager",who:"you",d:"The secret is shown once."},
-  {t:"Implement the web flow with state and PKCE, requesting the fewest scopes",who:"agent",d:"GitHub's docs mark code_challenge (PKCE) as strongly recommended. Optional: turn on expiring user tokens to get refresh tokens."}
+  {t:"Generate a client secret and store it in a secrets manager",who:"you",d:"No secret exists until you click Generate a new client secret on the app page; it is shown once."},
+  {t:"Implement the web flow with state and PKCE, requesting the fewest scopes",who:"agent",d:"GitHub's docs mark code_challenge (PKCE) as strongly recommended. Expiring user tokens are on by default for new apps, so handle refresh tokens."}
  ],
- nuances:["OAuth apps allow only one callback URL; GitHub Apps allow several.","Classic scopes are broad: repo grants access to every repository the user can reach.","Organizations with third-party access restrictions hide their data until an org owner approves the app."],
- blockers:[{issue:"Organization data missing after a successful sign-in",fix:"Ask an org owner to approve the app under the organization's third-party access settings."},{issue:"redirect_uri mismatch error",fix:"The redirect URI must match the registered callback URL (or sit under it)."}],
+ nuances:["OAuth apps now accept up to 10 redirect URIs, with optional wildcard matching; older guides that say one callback URL are out of date.","New apps show users trust labels on the consent screen: not owned by GitHub, created recently, fewer than 10 users. Expect some drop-off until the app has history.","Classic scopes are broad: repo grants access to every repository the user can reach.","Organizations with third-party access restrictions hide their data until an org owner approves the app."],
+ blockers:[{issue:"Organization data missing after a successful sign-in",fix:"Ask an org owner to approve the app under the organization's third-party access settings."},{issue:"\"The redirect_uri is not associated with this application\"",fix:"Send a redirect_uri that exactly matches one of the registered redirect URIs, or turn on wildcard matching only if you control every matching URL."}],
  agent:["Draft the registration values","Write the OAuth and PKCE code","Pick minimal scopes"],
  human:["Create the app while signed in","Store the client secret","Get org owner approval where required"],
- evidence:{tested:[],sourced:[{t:"GitHub Docs: Creating an OAuth app",u:"https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"},{t:"GitHub Docs: Authorizing OAuth apps",u:"https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps"}],uncertain:["Time for an org owner to approve depends entirely on the customer's organization."]}
+ evidence:{tested:["26 Dec 2026: registered a test OAuth app on a personal account. It was created instantly with a Client ID and no review step.","The registration form accepted up to 10 redirect URIs and had Expire user access tokens switched on by default; no client secret existed until one was generated.","Opening the authorize URL showed a working consent screen immediately, with trust labels: not owned by GitHub, created less than a day ago, fewer than 10 users. Authorization itself was not completed.","An authorize URL with an unregistered redirect_uri was rejected with \"The redirect_uri is not associated with this application\"."],sourced:[{t:"GitHub Docs: Creating an OAuth app",u:"https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"},{t:"GitHub Docs: Authorizing OAuth apps",u:"https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps"}],uncertain:["Time for an org owner to approve depends entirely on the customer's organization."]}
 },
 {
  id:"notion", name:"Notion", site:"notion.so", category:"Docs & knowledge", difficulty:1, label:"Easy",
