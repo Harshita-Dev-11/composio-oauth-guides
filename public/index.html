@@ -67,6 +67,13 @@ main .wrap{padding-top:26px;padding-bottom:60px}
 ol.steps{list-style:none;padding:0;margin:0;display:grid;gap:10px;counter-reset:s}
 ol.steps li{background:var(--card);border-radius:12px;padding:12px 14px 12px 52px;position:relative;counter-increment:s}
 ol.steps li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:800;font-size:14px;display:grid;place-items:center}
+ol.steps li.done{opacity:.55}
+ol.steps li.done::before{content:"\2713";background:var(--em)}
+ol.steps label.tick{display:inline-flex;align-items:center;gap:6px;font-size:13px;margin-top:6px;cursor:pointer}
+.next{background:var(--card);border-left:5px solid var(--em);border-radius:12px;padding:14px 16px;margin:0 0 18px}
+.next small{display:block;font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:12px;opacity:.7;margin-bottom:4px}
+.next b{font-size:17px}
+.next p{margin:4px 0 0}
 .who{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:6px;white-space:nowrap}
 .who.agent{background:var(--em);color:#04140d}.who.you{background:var(--pink);color:light-dark(#4a1020,#ffd6e0)}.who.both{border:2px solid var(--em)}
 ol.steps p{margin:4px 0 0;color:var(--mute);font-size:15px}
@@ -156,15 +163,27 @@ function view(g,pre){
   <div class="tools"><button type="button" id="cpLink">Copy link</button><button type="button" class="ghost" id="cpMd">Copy as Markdown</button></div><div class="status" id="cpStat"></div></div>
   <div class="ready"><div><b>Working in your own account</b><span>${esc(g.ready?.own)}</span></div><div><b>Ready for public users</b><span>${esc(g.ready?.public)}</span></div><div><b>Last checked</b><span>${esc(g.checked||'26 Dec 2026')}</span></div></div></div>
  <div class="sec"><h3>Time and wait for approval</h3>${bars(g.timeline||[])}<div class="legend"><span>Striped bar = provider publishes no fixed time</span></div></div>
- <div class="sec"><h3>Steps</h3><ol class="steps">${(g.steps||[]).map(s=>`<li><b>${esc(s.t)}</b><span class="who ${esc(s.who)}">${esc(WHO[s.who]||s.who)}</span><p>${esc(s.d)}</p></li>`).join('')}</ol></div>
+ <div class="sec"><h3>Steps</h3><div class="next" id="nextBox"></div><ol class="steps">${(g.steps||[]).map((s,i)=>`<li data-i="${i}"><b>${esc(s.t)}</b><span class="who ${esc(s.who)}">${esc(WHO[s.who]||s.who)}</span><p>${esc(s.d)}</p><label class="tick"><input type="checkbox" data-i="${i}"> Done</label></li>`).join('')}</ol></div>
  <div class="sec two"><div class="box"><h4>Requirements</h4><ul>${L(g.requirements)}</ul></div><div class="box"><h4>Nuances that catch people out</h4><ul>${L(g.nuances)}</ul></div></div>
  <div class="sec"><h3>If you get blocked</h3><div class="blk">${(g.blockers||[]).map(b=>`<div><b>${esc(b.issue)}</b><br>${esc(b.fix)}</div>`).join('')}</div></div>
  <div class="sec two"><div class="box"><h4>What an agent can do for you</h4><ul>${L(g.agent)}</ul></div><div class="box"><h4>Where you need to take over</h4><ul>${L(g.human)}</ul></div></div>
  <div class="sec two ev"><div class="box"><h4>Sources</h4><ul>${src||'<li>None listed</li>'}</ul></div><div class="box"><h4>Tested and uncertain</h4><b>Tested live:</b> ${(ev.tested||[]).length?'':'No setup was run for this guide; it is based on official documentation.'}<ul>${L(ev.tested)}</ul><b>Still uncertain:</b><ul>${L(ev.uncertain)}</ul></div></div>`;
+ setupProgress(g,pre);
  $('#lib').style.display='none';$('#view').style.display='block';scrollTo(0,0);
  $('#backBtn').onclick=()=>{location.hash='';};
  $('#cpLink').onclick=()=>copy(location.href.split('#')[0]+'#'+pre+g.id,'Link copied.');
  $('#cpMd').onclick=()=>copy(md(g),'Markdown copied. Paste it into a doc, ticket or README.');
+}
+function loadDone(k){try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return []}}
+function saveDone(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function setupProgress(g,pre){
+ const k='progress:'+pre+g.id;const steps=g.steps||[];let done=loadDone(k);
+ const draw=()=>{document.querySelectorAll('ol.steps li').forEach(li=>{const i=+li.dataset.i;const d=done.includes(i);li.classList.toggle('done',d);li.querySelector('input').checked=d});
+  const n=steps.findIndex((_,i)=>!done.includes(i));const box=$('#nextBox');
+  if(n<0){box.innerHTML='<small>All steps done</small><b>Your app is set up.</b><p>Check the approval timeline above for any wait that is still running.</p>';return}
+  box.innerHTML=`<small>${done.length?'Next step':'Start here'} · step ${n+1} of ${steps.length}</small><b>${esc(steps[n].t)}</b> <span class="who ${esc(steps[n].who)}">${esc(WHO[steps[n].who]||steps[n].who)}</span><p>${esc(steps[n].d)}</p>`;};
+ document.querySelectorAll('ol.steps input').forEach(cb=>cb.onchange=()=>{const i=+cb.dataset.i;done=cb.checked?[...new Set([...done,i])]:done.filter(x=>x!==i);saveDone(k,done);draw()});
+ draw();
 }
 async function copy(t,msg){try{await navigator.clipboard.writeText(t);$('#cpStat').textContent=msg}catch(e){$('#cpStat').textContent='Copy was blocked by the browser.'}}
 function md(g){const L=(h,a)=>a&&a.length?`\n## ${h}\n${a.map(x=>'- '+x).join('\n')}\n`:'';const ev=g.evidence||{};
