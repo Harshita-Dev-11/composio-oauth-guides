@@ -213,11 +213,11 @@ async function generate(q){
 $('#genForm').addEventListener('submit',e=>{e.preventDefault();const q=$('#appIn').value.trim();if(!q)return;const g=findLib(q);
  if(g){location.hash='app-'+g.id;$('#status').textContent='';return}
  if(gen[slug(q)]){location.hash='gen-'+slug(q);return}
- if(!serverOk){const u=ARTIFACT+'#lookup-'+encodeURIComponent(slug(q));$('#status').innerHTML='No saved guide for '+esc(q)+' yet. <a href="'+u+'" target="_blank" rel="noopener"><b>Write it live with the agent \u2192</b></a> (opens the hosted version; sign in to Claude to run it).';window.open(u,'_blank','noopener');return}
+ if(!serverOk){$('#status').innerHTML='No saved guide for '+esc(q)+' yet. This copy is static, so the live agent is off here. Run the project with an API key to generate it (see the <a href="'+REPO+'#run-it" target="_blank" rel="noopener">README</a>), or watch the <a href="'+REPO+'#live-agent-demo" target="_blank" rel="noopener">recording of the agent writing a guide</a>.';return}
  generate(q);});
 
 let serverOk=false;
-const ARTIFACT='https://claude.ai/artifact/GyeTFkJ2118Qy8wUppnCwp';
+const REPO='https://github.com/Harshita-Dev-11/composio-oauth-guides';
 async function getSaved(){
  try{const r=await fetch('/api/guides');if(r.ok&&(r.headers.get('content-type')||'').includes('json')){serverOk=true;return await r.json()}}catch(e){}
  try{const r=await fetch('../data/guides.json');if(r.ok)return await r.json()}catch(e){}
@@ -227,7 +227,7 @@ async function loadGen(id){const all=await getSaved();if(all[id]){gen[id]=all[id
 drawLib();route();
 (async()=>{const all=await getSaved();Object.values(all).forEach(v=>{if(v&&v.id)gen[v.id]=v});route();
  let agent=false;if(serverOk){try{agent=(await fetch('/api/health').then(r=>r.json())).agent}catch(e){}}
- if(!serverOk)$('#hint').innerHTML='Apps in the library open instantly. This copy is static; the live agent runs when the project server is started (see README) or in the <a href="'+ARTIFACT+'" target="_blank" rel="noopener">hosted version</a>.';
+ if(!serverOk)$('#hint').innerHTML='Apps in the library open instantly. This copy is static; the live agent runs when the project server is started with an API key (see the <a href="'+REPO+'#run-it" target="_blank" rel="noopener">README</a>).';
  else if(!agent)$('#hint').textContent='Apps in the library open instantly. The live agent needs ANTHROPIC_API_KEY set in .env on the server.';
 })();
 }
