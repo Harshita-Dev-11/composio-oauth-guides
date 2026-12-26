@@ -1,0 +1,205 @@
+# Development notes: OAuth app readiness guides
+
+Composio APM (Integrations) take-home · Harshita Upadhyay · December 2026
+
+This document records how the project was built: the problem framing, research method, product and technical decisions, how it was tested, and what remains open.
+
+---
+
+## 1. Brief and problem framing
+
+**Brief (summarised):** build a working experience that gives developers guidance on setting up and getting approval for OAuth apps. It should include a library of guides for a few varied apps and a live agent that investigates any submitted app and writes a shareable guide in real time. Guides must show difficulty, time and effort including approval waits, requirements and nuances, what an agent can do versus where a human takes over, and be clear about what is tested, sourced or uncertain.
+
+**The user's real question.** A developer adding an integration to an agent product needs one answer before writing code:
+
+> Can people outside my own account connect to this app today, and if not, what is in the way?
+
+Registering an OAuth client usually takes under an hour. The expensive and poorly documented part is everything after: scope verification, partner programmes, marketplace queues, security assessments and tenant admin consent. These are spread across several provider pages and often discovered only after the build. The product is built around surfacing that gap early.
+
+**Two readiness states.** Every guide separates:
+- **Working in your own account:** how long until the developer can test with their own login.
+- **Ready for public users:** how long until any outside user can authorize the app.
+
+Most confusion in provider docs comes from blending these two, or from treating "listed in the marketplace" as "usable by others".
+
+---
+
+## 2. Research method
+
+### 2.1 Choosing the library apps
+
+Apps were chosen to cover each distinct approval model once, rather than picking the eight most popular names:
+
+| Approval model | App | Difficulty |
+|---|---|---|
+| No review at all | GitHub | 1 |
+| Review only for an optional listing | Notion | 1 |
+| Unlisted public distribution, optional marketplace review | Slack | 2 |
+| Install-count gate before listing | HubSpot | 2 |
+| Beta approval for outside testers, then marketplace review | Zoom | 3 |
+| Publisher verification and tenant admin consent | Microsoft 365 (Entra ID / Graph) | 3 |
+| Partner vetting for most APIs | LinkedIn | 4 |
+| Scope verification and paid third-party security assessment | Google | 5 |
+
+### 2.2 Sources and rules
+
+- Each guide was written from the provider's own developer documentation and published review timelines. Links are stored in `evidence.sourced`.
+- Forums and third-party articles were used only for timing where providers publish nothing, and are labelled as such.
+- Where no figure is published, the timeline uses `null` with a short phrase (for example "no fixed timeline") instead of an estimate.
+- Anything vague, contradictory or likely to change is listed in `evidence.uncertain`.
+
+### 2.3 Difficulty scale
+
+| Score | Meaning |
+|---|---|
+| 1 | No provider review before outside users can authorize |
+| 2 | Usable without review; review only for an optional listing or after a usage threshold |
+| 3 | A provider approval step (beta access, publisher verification) before broad use |
+| 4 | Partner vetting or contract for most useful APIs |
+| 5 | Security assessment or similar paid, multi-week process for key scopes |
+
+---
+
+## 3. Guide data model
+
+All guides, hand-written or generated, share one structure. This keeps the page, the Markdown export and the live agent consistent.
+
+```json
+{
+  "id": "slack",
+  "name": "Slack",
+  "site": "slack.com",
+  "category": "Messaging",
+  "difficulty": 2,
+  "label": "Easy to medium",
+  "verdict": "Two sentences: how easy it is and the main gate.",
+  "ready": { "own": "...", "public": "..." },
+  "timeline": [
+    { "phase": "Create the app", "lo": 0.5, "hi": 1, "unit": "hours", "who": "you" }
+  ],
+  "requirements": ["..."],
+  "steps": [{ "t": "Short step", "who": "agent | you | both", "d": "Detail" }],
+  "nuances": ["..."],
+  "blockers": [{ "issue": "...", "fix": "..." }],
+  "agent": ["What an agent can do"],
+  "human": ["What the developer must do"],
+  "evidence": { "tested": [], "sourced": [{ "t": "Title", "u": "https://..." }], "uncertain": ["..."] }
+}
+```
+
+Field decisions:
+- **`timeline` uses ranges (`lo`, `hi`)**, because provider SLAs are ranges and real waits vary. `unit: "none"` marks a step with no wait; `null` values mark "no published time" and render as a striped bar.
+- **`who` on every step and phase** (agent, you, both, none) answers the brief's "what can an agent do vs. where a human takes over" at the level of individual steps, not as a general statement.
+- **`evidence.tested` is always empty** in this version (see section 6).
+
+---
+
+## 4. Architecture
+
+```
+Browser (public/index.html)
+   │  GET  /api/guides, /api/guides/:id
+   │  POST /api/generate { q }
+   ▼
+Node server (server.js, no dependencies)
+   ├── serves public/ (page + guides.js library)
+   ├── reads/writes data/guides.json (saved generated guides)
+   └── calls Claude Messages API with the web_search tool
+```
+
+### 4.1 Front end (`public/index.html`)
+
+- Single page, no framework or build step.
+- **Library view:** card grid with difficulty meters and Easy / Medium / Hard filters.
+- **Guide view:** verdict, readiness panel, timeline bars, steps with role badges, requirements and nuances, blockers, agent vs human, sources and evidence.
+- **Routing by URL hash:** `#app-<id>` for library guides and `#gen-<id>` for generated ones, so every guide has a shareable link.
+- **Copy as Markdown** turns any guide into text for a ticket, doc or README.
+- All dynamic text is escaped before rendering, and only `https://` links are rendered as links.
+
+### 4.2 Server (`server.js`)
+
+- Built on Node's `http` module with built-in `fetch`; no npm packages to install.
+- Reads `.env` on start, so it runs the same way from the terminal, `npm start` or VS Code's Run (F5).
+- **`POST /api/generate`:**
+  1. Normalises the app name into an id (`slug`).
+  2. Returns the saved guide if one exists, so repeat lookups are instant and free.
+  3. Refuses a second request for the same app while one is in progress.
+  4. Calls Claude with the research prompt and the `web_search` tool (up to 8 searches). If the model pauses mid-research (`stop_reason: pause_turn`), the server continues the turn, up to 3 times.
+  5. Extracts the JSON guide, merges cited URLs from the search results into `evidence.sourced` (https only, max 10), forces `evidence.tested` to empty, stamps the date and saves it.
+- The API key stays on the server and is never sent to the browser.
+
+### 4.3 Research prompt (summary)
+
+The agent is asked to read the provider's current official developer docs and report: how to register an OAuth app, available scopes, whether any review, verification, partner approval, listing or security assessment is needed before outside users can authorize, how long each step takes, and common blockers. Rules in the prompt:
+- Prefer official docs; use forums only for timing and say so.
+- Never invent a review time; use `null` with a phrase when none is published.
+- Cite at least two real sources.
+- Put anything unconfirmed in `uncertain`; `tested` must be empty.
+- Write in a neutral, impersonal tone.
+- If the app has no public OAuth, say so and suggest the closest alternative.
+
+---
+
+## 5. Build log
+
+| Step | What was done |
+|---|---|
+| 1 | Read the brief and broke it into required outputs: library, live agent, shareable guides, difficulty, time, requirements, agent vs human, evidence labels. |
+| 2 | Researched approval processes across providers and picked 8 apps covering each approval model. |
+| 3 | Designed the guide data model and difficulty scale. |
+| 4 | Wrote the 8 library guides from provider docs (`public/guides.js`). |
+| 5 | Built the page: library grid, filters, guide view, timeline bars, role badges, copy link and Markdown export. |
+| 6 | Fixed timeline labels: minutes for sub-hour phases, "Up to N" when the lower bound is zero, plain phrase when no time is published. |
+| 7 | Built a hosted version with a live agent and shared storage, and checked it end to end with Calendly. |
+| 8 | Noticed generated text used first person ("I found"); added an impersonal-tone rule to the prompt and corrected the saved Calendly guide. |
+| 9 | Moved the project to a standalone Node server with a file store, so it runs locally in VS Code with an Anthropic API key. |
+| 10 | Wrote the README, approach note and this document. |
+
+---
+
+## 6. Testing
+
+| Check | Result |
+|---|---|
+| Page loads with no script errors (headless Chromium) | Passed |
+| Library shows 8 guides; filters work | Passed |
+| Library lookup by name opens the existing guide instead of calling the agent | Passed |
+| Saved generated guide (Calendly) loads from `/api/guides` and by direct link | Passed |
+| `/api/generate` end to end with a mocked Claude response: parse, merge citations, force `tested` to empty, save | Passed |
+| Path traversal attempt on static files returns 404 | Passed |
+| Server reads `.env` and reports agent status on `/api/health` | Passed |
+| Live agent against the real Claude API (hosted version, Calendly) | Passed: about 30 seconds, full guide, 10 sources, 6 uncertain items |
+| Live agent against the real Claude API from the local server | Not yet run; needs an API key in `.env` |
+| Mobile layout (headless phone-size viewport) | Checked visually |
+
+**What "tested" does not cover:** no OAuth app was registered or submitted for review with any provider. All provider-side claims are sourced from documentation, not verified by doing.
+
+---
+
+## 7. Known limitations
+
+- Provider policies change often (Google restricted scopes, Zoom beta process, LinkedIn partner tiers). The library reflects documentation as read in December 2026.
+- Generated guides depend on what the agent finds and can be wrong; they are labelled as generated and sourced, never tested.
+- The local file store suits one server; a shared deployment would need a database.
+- A new guide takes roughly 30–60 seconds and uses API credit; saved guides are reused to keep this low.
+
+---
+
+## 8. Next steps
+
+1. **Sourced → tested:** run real submissions for Google, Microsoft and LinkedIn and record actual waits.
+2. **Real wait data:** ask developers how long approval took and show that next to the official figure.
+3. **Freshness:** re-check sources on a schedule and flag guides whose source pages changed.
+4. **Feedback:** a "this is wrong" control on each guide, feeding a review queue.
+5. **Metric:** time from opening a guide to the first outside user authorizing the app.
+
+---
+
+## 9. Running locally
+
+```bash
+cp .env.example .env      # add ANTHROPIC_API_KEY
+npm start                 # http://localhost:3000
+```
+
+Or in VS Code: open the folder, open `server.js`, press **F5** and choose **Node.js**.

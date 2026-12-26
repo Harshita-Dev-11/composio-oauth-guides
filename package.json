@@ -1,0 +1,12 @@
+{
+  "name": "composio-oauth-guides",
+  "version": "1.0.0",
+  "description": "OAuth app readiness guides: a library of setup and approval guides plus a live agent that researches any app.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": { "node": ">=18" },
+  "author": "Harshita Upadhyay",
+  "license": "MIT"
+}
