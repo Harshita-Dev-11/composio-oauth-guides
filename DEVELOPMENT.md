@@ -159,6 +159,7 @@ The agent is asked to read the provider's current official developer docs and re
 | 12 | Re-checked key figures against current provider sources and corrected three guides: Zoom (December 2026 review response times and beta sharing limits), HubSpot (initial listing review within 10 business days) and Google (brand verification of 2–3 business days). |
 | 13 | Registered a test GitHub OAuth app to check the guide by doing; corrected the redirect URI limit and added the consent-screen trust labels. |
 | 14 | Ran the live agent on asana.com and recorded it as a demo for the README. |
+| 15 | Started Slack and Google Cloud tests; both stopped at gates that need the account owner (an organisation workspace, a Terms of Service screen). Findings added to the guides as partial checks. The static site now explains how to run the agent instead of linking to the author's private copy. |
 
 ---
 
@@ -174,7 +175,6 @@ The agent is asked to read the provider's current official developer docs and re
 | Path traversal attempt on static files returns 404 | Passed |
 | Server reads `.env` and reports agent status on `/api/health` | Passed |
 | Live agent against the real Claude API (hosted version, Calendly) | Passed: about 30 seconds, full guide, 10 sources, 6 uncertain items |
-| Live agent, second run (hosted version, input `asana.com`) | Passed: about a minute, full guide, 10 sources, 6 uncertain items; recorded in `docs/evidence/live-agent-demo.gif` |
 | Live agent, second run (hosted version, input `asana.com`) | Passed: about a minute, full guide, 10 sources, 6 uncertain items; recorded in `docs/evidence/live-agent-demo.gif` |
 | Live agent against the real Claude API from the local server | Not yet run; needs an API key in `.env` |
 | Mobile layout (headless phone-size viewport) | Checked visually |
@@ -192,6 +192,10 @@ The agent is asked to read the provider's current official developer docs and re
 | Authorize URL with unregistered redirect URI | Rejected: "The redirect_uri is not associated with this application" |
 
 This test corrected the guide, which had said OAuth apps allow only one callback URL. Screenshot: `docs/evidence/github-consent-screen.jpg`.
+
+**Partial hands-on checks (26 Dec 2026):**
+- **Slack:** the Create new app dialog was opened and recorded: it now offers templates (AI agent, starter app), manifest import and a ready-made prompt for coding agents. The app was not created because the only workspace available belonged to an organisation, where a test app would be visible to its admins.
+- **Google Cloud:** a first-time account must accept the Google Cloud Terms of Service and choose a country before it can create a project. The test stopped there, because accepting legal terms is the account owner's decision.
 
 **What "tested" does not cover:** the other seven providers were not tested hands-on, because they need business accounts, paid partner programmes or review submissions. Their claims are sourced from documentation.
 

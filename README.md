@@ -13,9 +13,9 @@ Approach note: [`docs/approach-note.pdf`](docs/approach-note.pdf) · Development
 Frames captured during a live run on 26 Dec 2026: the agent was given `asana.com`, read Asana's current developer docs and wrote a full guide in about a minute. That guide is saved in `data/guides.json`.
 
 Where the live agent runs:
-- **Hosted version** (Claude page, live agent on for signed-in Claude users): https://claude.ai/artifact/GyeTFkJ2118Qy8wUppnCwp
-- **Locally**, with `ANTHROPIC_API_KEY` in `.env` (see *Run it*).
-- The **GitHub Pages copy** (https://harshita-dev-11.github.io/composio-oauth-guides/) is static: it shows the library and saved guides. Looking up a new app there opens the hosted version with the app already filled in, and the agent starts writing the guide straight away.
+- **Locally**, with `ANTHROPIC_API_KEY` in `.env` (see *Run it*): any app name or website produces a new guide.
+- **Hosted on Claude** (the version recorded above): the author's working copy, where the agent runs on the author's Claude account. Claude does not allow the agent to run for people opening a shared link, so this copy is not the public demo.
+- The **GitHub Pages copy** (https://harshita-dev-11.github.io/composio-oauth-guides/) is static: it shows the library and saved guides, and explains how to generate new ones.
 
 ## What it does
 
