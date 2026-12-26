@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OAuth app readiness guides</title>
+<meta name="description" content="A library of shareable guides for setting up and getting approval for OAuth apps with providers such as Google, Slack, GitHub, Microsoft, LinkedIn, Zoom, HubSpot and Notion. Each guide shows difficulty, time and approval wait, requirements, what an agent can do and where a person must take over, with sources. A live agent researches any other app and writes a new guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#0b0f0d,#eef5f1);--mute:light-dark(#4a5550,#a9bdb3);--em:#00a86b;--emd:light-dark(#00804f,#3fd39a);--pink:light-dark(#ffd6e0,#4a2430);--card:light-dark(#f4f7f5,#0b2219);--line:light-dark(#d9e2dd,#1d3a2e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--emd)}code{overflow-wrap:anywhere}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--em);color:#04140d}
+header .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;padding-top:34px;padding-bottom:30px;align-items:end}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 10px;font-weight:800}
+header p{margin:0;max-width:60ch;font-size:17px}
+.gen{background:var(--bg);color:var(--ink);border-radius:14px;padding:16px}
+.gen label{font-weight:700;display:block;margin-bottom:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+input[type=text]{flex:1 1 220px;font:inherit;font-size:16px;padding:11px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #ff5c8a;outline-offset:2px}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+button:disabled{opacity:.5;cursor:default}
+.hint{font-size:13px;color:var(--mute);margin-top:8px}
+main .wrap{padding-top:26px;padding-bottom:60px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:14px}
+.bar h2{margin:0;font-size:22px}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.filters button{min-height:36px;padding:0 12px;font-size:14px;background:transparent;color:var(--ink);border-color:var(--line)}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{display:block;text-decoration:none;color:inherit;background:var(--card);border-radius:14px;padding:16px;border:2px solid transparent}
+.card:hover{border-color:var(--em)}
+.card h3{margin:0 0 2px;font-size:19px}
+.card .cat{font-size:13px;color:var(--mute)}
+.meter{display:flex;gap:4px;margin:12px 0 6px}
+.meter i{height:8px;flex:1;border-radius:4px;background:var(--line)}
+.meter i.on{background:var(--em)}.meter.d4 i.on,.meter.d5 i.on{background:#e0245e}
+.card .lab{font-weight:700;font-size:14px}
+.card .rd{font-size:14px;margin-top:8px}
+.card .rd b{display:block;font-size:12px;color:var(--mute);font-weight:500}
+.genlist{margin-top:28px}
+#view{display:none}
+.back{margin-bottom:16px}
+.ghead{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;align-items:start}
+.ghead h2{font-size:clamp(30px,4vw,44px);line-height:1.05;margin:0 0 8px}
+.verdict{font-size:18px;margin:10px 0 0}
+.badge{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--pink);margin-right:6px}
+.ready{background:var(--card);border-radius:14px;padding:16px}
+.ready div{margin-bottom:10px}.ready div:last-child{margin:0}
+.ready b{display:block;font-size:13px;color:var(--mute);font-weight:500}
+.ready span{font-size:17px;font-weight:700}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.sec{margin-top:30px}
+.sec h3{font-size:21px;margin:0 0 10px}
+.tl{display:grid;gap:8px}
+.tl .r{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,2fr);gap:12px;align-items:center}
+.tl .t{height:22px;background:var(--card);border-radius:6px;position:relative;overflow:hidden}
+.tl .t i{position:absolute;top:0;bottom:0;background:var(--em);border-radius:6px}
+.tl .t.unk i{background:repeating-linear-gradient(45deg,var(--em) 0 6px,transparent 6px 12px)}
+.tl .q{font-size:13px;color:var(--mute)}
+ol.steps{list-style:none;padding:0;margin:0;display:grid;gap:10px;counter-reset:s}
+ol.steps li{background:var(--card);border-radius:12px;padding:12px 14px 12px 52px;position:relative;counter-increment:s}
+ol.steps li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:800;font-size:14px;display:grid;place-items:center}
+.who{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:6px;white-space:nowrap}
+.who.agent{background:var(--em);color:#04140d}.who.you{background:var(--pink);color:light-dark(#4a1020,#ffd6e0)}.who.both{border:2px solid var(--em)}
+ol.steps p{margin:4px 0 0;color:var(--mute);font-size:15px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.box{background:var(--card);border-radius:14px;padding:14px 16px}
+.box h4{margin:0 0 6px;font-size:16px}
+.box ul{margin:0;padding-left:18px}
+.box li{margin:4px 0}
+.blk{display:grid;gap:8px}
+.blk div{border-left:4px solid #e0245e;padding:6px 12px;background:var(--card);border-radius:0 10px 10px 0}
+.ev ul{margin:4px 0 0;padding-left:18px}
+.status{margin-top:12px;font-size:15px;min-height:1.4em}
+.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:10px;display:none}
+.prog i{display:block;height:100%;width:30%;background:var(--em);animation:mv 1.4s infinite ease-in-out}
+@keyframes mv{0%{margin-left:-30%}100%{margin-left:100%}}
+@media(prefers-reduced-motion:reduce){.prog i{animation:none;width:100%}}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:6px}
+footer{border-top:1px solid var(--line);padding:18px 0 28px;font-size:13px;color:var(--mute)}
+@media(max-width:760px){header .wrap,.ghead,.two{grid-template-columns:minmax(0,1fr)}.tl .r{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div>
+  <h1>How hard is it to get your OAuth app approved?</h1>
+  <p>Ready-to-use setup guides for developers and agent builders: where to start, how long it takes, what can block approval, and which steps an agent can do for you.</p>
+ </div>
+ <form class="gen" id="genForm">
+  <label for="appIn">Look up any app</label>
+  <div class="row"><input type="text" id="appIn" placeholder="App name or website, e.g. Calendly or asana.com" autocomplete="off"><button type="submit" id="goBtn">Get guide</button></div>
+  <div class="prog" id="prog"><i></i></div>
+  <div class="status" id="status" aria-live="polite"></div>
+  <div class="hint" id="hint">Apps in the library open instantly. For anything else, an agent researches the provider's current documentation on the web and writes a new guide.</div>
+ </form>
+</div></header>
+
+<main><div class="wrap">
+ <section id="lib">
+  <div class="bar"><h2>Guide library</h2><div class="filters" id="filters"></div></div>
+  <div class="grid" id="grid"></div>
+  <div class="legend"><span>Bar = effort to get the app approved for public use (1 easy, 5 very hard)</span></div>
+  <div class="genlist" id="genWrap" hidden><div class="bar"><h2>Generated by the agent</h2></div><div class="grid" id="genGrid"></div></div>
+ </section>
+ <section id="view"></section>
+</div></main>
+<footer><div class="wrap">Library guides were researched from each provider's official documentation and last checked on 26 December 2026. Every guide lists its sources and what is still uncertain. Provider rules change, so confirm requirements before launch.</div></footer>
+
+<script src="guides.js"></script>
+<script>
+{
+const G=window.GUIDES||[];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https:\/\//.test(String(u||''))?String(u):null;
+const WHO={agent:'Agent can do',you:'You do this',both:'Agent prepares, you confirm'};
+let gen={};let filter='all';
+
+const meter=d=>`<div class="meter d${d}" aria-label="Difficulty ${d} of 5">${[1,2,3,4,5].map(i=>`<i class="${i<=d?'on':''}"></i>`).join('')}</div>`;
+const card=(g,pre)=>`<a class="card" href="#${pre}${esc(g.id)}"><h3>${esc(g.name)}</h3><div class="cat">${esc(g.category||'')}</div>${meter(+g.difficulty||3)}<div class="lab">${esc(g.label||'')}</div><div class="rd"><b>Ready for public users</b>${esc(g.ready?.public||'')}</div></a>`;
+
+function drawLib(){
+ const cats=['all',...new Set(G.map(g=>g.difficulty<=2?'easy':g.difficulty==3?'medium':'hard'))];
+ const names={all:'All',easy:'Easy',medium:'Medium',hard:'Hard'};
+ $('#filters').innerHTML=['all','easy','medium','hard'].map(c=>`<button type="button" data-f="${c}" aria-pressed="${filter===c}">${names[c]}</button>`).join('');
+ const ok=g=>filter==='all'||(filter==='easy'&&g.difficulty<=2)||(filter==='medium'&&g.difficulty==3)||(filter==='hard'&&g.difficulty>=4);
+ $('#grid').innerHTML=G.filter(ok).map(g=>card(g,'app-')).join('');
+ const gl=Object.values(gen);
+ $('#genWrap').hidden=!gl.length;
+ $('#genGrid').innerHTML=gl.map(g=>card(g,'gen-')).join('');
+}
+
+function bars(tl){
+ const nums=tl.map(t=>toDays(t)).filter(x=>x!=null);const max=Math.max(1,...nums.map(x=>x[1]));
+ return `<div class="tl">${tl.map(t=>{const d=toDays(t);const lbl=rng(t);
+  let bar;if(!d)bar=`<div class="t unk"><i style="left:0;width:100%;opacity:.35"></i></div>`;else if(d[1]===0)bar=`<div class="t"></div>`;else bar=`<div class="t"><i style="left:${(d[0]/max*100).toFixed(1)}%;width:${Math.max(2,(d[1]-d[0])/max*100).toFixed(1)}%"></i></div>`;
+  return `<div class="r"><div>${esc(t.phase)}${t.who&&t.who!=='none'?`<span class="who ${esc(t.who)}">${esc(WHO[t.who]||t.who)}</span>`:''}</div><div>${bar}<div class="q">${esc(lbl)}</div></div></div>`}).join('')}</div>`;
+}
+function rng(t){if(t.unit==='none')return'None';if(t.lo==null||t.hi==null)return t.unit;if(t.unit==='hours'&&t.hi<1)return `${Math.round(t.lo*60)}–${Math.round(t.hi*60)} minutes`;if(t.lo===0)return `Up to ${t.hi} ${t.unit}`;return `${t.lo}–${t.hi} ${t.unit}`}
+function toDays(t){if(t.unit==='none')return[0,0];if(t.lo==null||t.hi==null)return null;const f={hours:1/24,days:1,'business days':1.4};const k=f[t.unit];return k?[t.lo*k,t.hi*k]:null}
+
+function view(g,pre){
+ const ev=g.evidence||{};const src=(ev.sourced||[]).map(s=>{const u=safeUrl(s.u);return `<li>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(s.t||u)}</a>`:esc(s.t)}</li>`}).join('');
+ const L=a=>(a||[]).map(x=>`<li>${esc(x)}</li>`).join('');
+ $('#view').innerHTML=`<button class="ghost back" type="button" id="backBtn">← All guides</button>
+ <div class="ghead"><div><span class="badge">${esc(g.label)}</span><span class="badge" style="background:var(--card)">${esc(g.category||'')}</span>${pre==='gen-'?'<span class="badge" style="background:var(--em);color:#04140d">Generated by agent</span>':''}
+  <h2>${esc(g.name)}</h2>${meter(+g.difficulty||3)}<p class="verdict">${esc(g.verdict)}</p>
+  <div class="tools"><button type="button" id="cpLink">Copy link</button><button type="button" class="ghost" id="cpMd">Copy as Markdown</button></div><div class="status" id="cpStat"></div></div>
+  <div class="ready"><div><b>Working in your own account</b><span>${esc(g.ready?.own)}</span></div><div><b>Ready for public users</b><span>${esc(g.ready?.public)}</span></div><div><b>Last checked</b><span>${esc(g.checked||'26 Dec 2026')}</span></div></div></div>
+ <div class="sec"><h3>Time and wait for approval</h3>${bars(g.timeline||[])}<div class="legend"><span>Striped bar = provider publishes no fixed time</span></div></div>
+ <div class="sec"><h3>Steps</h3><ol class="steps">${(g.steps||[]).map(s=>`<li><b>${esc(s.t)}</b><span class="who ${esc(s.who)}">${esc(WHO[s.who]||s.who)}</span><p>${esc(s.d)}</p></li>`).join('')}</ol></div>
+ <div class="sec two"><div class="box"><h4>Requirements</h4><ul>${L(g.requirements)}</ul></div><div class="box"><h4>Nuances that catch people out</h4><ul>${L(g.nuances)}</ul></div></div>
+ <div class="sec"><h3>If you get blocked</h3><div class="blk">${(g.blockers||[]).map(b=>`<div><b>${esc(b.issue)}</b><br>${esc(b.fix)}</div>`).join('')}</div></div>
+ <div class="sec two"><div class="box"><h4>What an agent can do for you</h4><ul>${L(g.agent)}</ul></div><div class="box"><h4>Where you need to take over</h4><ul>${L(g.human)}</ul></div></div>
+ <div class="sec two ev"><div class="box"><h4>Sources</h4><ul>${src||'<li>None listed</li>'}</ul></div><div class="box"><h4>Tested and uncertain</h4><b>Tested live:</b> ${(ev.tested||[]).length?'':'No setup was run for this guide; it is based on official documentation.'}<ul>${L(ev.tested)}</ul><b>Still uncertain:</b><ul>${L(ev.uncertain)}</ul></div></div>`;
+ $('#lib').style.display='none';$('#view').style.display='block';scrollTo(0,0);
+ $('#backBtn').onclick=()=>{location.hash='';};
+ $('#cpLink').onclick=()=>copy(location.href.split('#')[0]+'#'+pre+g.id,'Link copied.');
+ $('#cpMd').onclick=()=>copy(md(g),'Markdown copied. Paste it into a doc, ticket or README.');
+}
+async function copy(t,msg){try{await navigator.clipboard.writeText(t);$('#cpStat').textContent=msg}catch(e){$('#cpStat').textContent='Copy was blocked by the browser.'}}
+function md(g){const L=(h,a)=>a&&a.length?`\n## ${h}\n${a.map(x=>'- '+x).join('\n')}\n`:'';const ev=g.evidence||{};
+ return `# ${g.name}: OAuth app setup guide\n\n**Difficulty:** ${g.difficulty}/5 (${g.label})  \n**Own account:** ${g.ready?.own}  \n**Public users:** ${g.ready?.public}\n\n${g.verdict}\n\n## Time and approval\n${(g.timeline||[]).map(t=>`- ${t.phase}: ${rng(t)}`).join('\n')}\n\n## Steps\n${(g.steps||[]).map((s,i)=>`${i+1}. **${s.t}** (${WHO[s.who]||s.who}). ${s.d}`).join('\n')}\n${L('Requirements',g.requirements)}${L('Nuances',g.nuances)}\n## If you get blocked\n${(g.blockers||[]).map(b=>`- **${b.issue}**: ${b.fix}`).join('\n')}\n${L('Agent can do',g.agent)}${L('You take over',g.human)}${L('Sources',(ev.sourced||[]).map(s=>`[${s.t}](${s.u})`))}${L('Still uncertain',ev.uncertain)}`;}
+
+function route(){const h=location.hash.slice(1);
+ if(h.startsWith('app-')){const g=G.find(x=>x.id===h.slice(4));if(g)return view(g,'app-')}
+ if(h.startsWith('gen-')){const g=gen[h.slice(4)];if(g)return view(g,'gen-');loadGen(h.slice(4));}
+ $('#view').style.display='none';$('#lib').style.display='block';drawLib();}
+addEventListener('hashchange',route);
+$('#filters').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(b){filter=b.dataset.f;drawLib()}});
+
+const slug=s=>String(s).toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/\.(com|io|so|ai|dev|app|co|org|net)(\/.*)?$/,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40);
+function findLib(q){const s=slug(q);return G.find(g=>g.id===s||slug(g.name).startsWith(s)||slug(g.site)===s||g.name.toLowerCase().includes(q.toLowerCase()))}
+
+async function generate(q){
+ $('#prog').style.display='block';$('#goBtn').disabled=true;
+ const t0=Date.now();const tick=setInterval(()=>{$('#status').textContent='Researching '+q+': reading the provider\u2019s developer docs\u2026 ('+Math.round((Date.now()-t0)/1000)+'s)'},1000);
+ try{
+  const res=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q})});
+  const body=await res.json().catch(()=>({}));
+  if(!res.ok)throw new Error(body.error||('Server returned '+res.status));
+  const g=body.guide;gen[g.id]=g;$('#status').textContent='';location.hash='gen-'+g.id;
+ }catch(e){$('#status').textContent='Could not generate a guide: '+(e?.message||'unknown error');}
+ finally{clearInterval(tick);$('#prog').style.display='none';$('#goBtn').disabled=false;}
+}
+$('#genForm').addEventListener('submit',e=>{e.preventDefault();const q=$('#appIn').value.trim();if(!q)return;const g=findLib(q);
+ if(g){location.hash='app-'+g.id;$('#status').textContent='';return}
+ if(gen[slug(q)]){location.hash='gen-'+slug(q);return}
+ if(!serverOk){$('#status').innerHTML='No guide for '+esc(q)+' yet. The live agent is not running in this static copy; try it in the <a href="'+ARTIFACT+'" target="_blank" rel="noopener">hosted version</a>.';return}
+ generate(q);});
+
+let serverOk=false;
+const ARTIFACT='https://claude.ai/artifact/GyeTFkJ2118Qy8wUppnCwp';
+async function getSaved(){
+ try{const r=await fetch('/api/guides');if(r.ok&&(r.headers.get('content-type')||'').includes('json')){serverOk=true;return await r.json()}}catch(e){}
+ try{const r=await fetch('../data/guides.json');if(r.ok)return await r.json()}catch(e){}
+ return {};
+}
+async function loadGen(id){const all=await getSaved();if(all[id]){gen[id]=all[id];route()}}
+drawLib();route();
+(async()=>{const all=await getSaved();Object.values(all).forEach(v=>{if(v&&v.id)gen[v.id]=v});route();
+ let agent=false;if(serverOk){try{agent=(await fetch('/api/health').then(r=>r.json())).agent}catch(e){}}
+ if(!serverOk)$('#hint').innerHTML='Apps in the library open instantly. This copy is static; the live agent runs when the project server is started (see README) or in the <a href="'+ARTIFACT+'" target="_blank" rel="noopener">hosted version</a>.';
+ else if(!agent)$('#hint').textContent='Apps in the library open instantly. The live agent needs ANTHROPIC_API_KEY set in .env on the server.';
+})();
+}
+</script>
+</body>
+</html>
