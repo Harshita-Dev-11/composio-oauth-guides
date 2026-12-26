@@ -13,9 +13,9 @@ Approach note: [`docs/approach-note.pdf`](docs/approach-note.pdf) · Development
 Frames captured during a live run on 26 Dec 2026: the agent was given `asana.com`, read Asana's current developer docs and wrote a full guide in about a minute. That guide is saved in `data/guides.json`.
 
 Where the live agent runs:
-- **Locally**, with `ANTHROPIC_API_KEY` in `.env` (see *Run it*): any app name or website produces a new guide.
-- **Hosted on Claude** (the version recorded above): the author's working copy, where the agent runs on the author's Claude account. Claude does not allow the agent to run for people opening a shared link, so this copy is not the public demo.
-- The **GitHub Pages copy** (https://harshita-dev-11.github.io/composio-oauth-guides/) is static: it shows the library and saved guides, and explains how to generate new ones.
+- **Public site** (https://harshita-dev-11.github.io/composio-oauth-guides/): type any app or website. The page calls the project server hosted on Render's free plan, which researches the provider's docs and writes the guide. The free server sleeps when idle, so the first lookup after a quiet spell can take up to a minute longer while it wakes.
+- **Locally**, with `ANTHROPIC_API_KEY` in `.env` (see *Run it*).
+- To protect API credit, the server allows 5 new guides per visitor per hour and 60 per day; saved and library guides are unlimited.
 
 ## What it does
 
@@ -37,6 +37,10 @@ npm start                   # http://localhost:3000
 In VS Code: open the folder, open `server.js`, press **F5** and choose **Node.js**. The server reads `.env` itself.
 
 Without a key, the library and saved guides still work; only the live lookup is turned off.
+
+## Deploy (Render, free plan)
+
+`render.yaml` describes the service. In Render: **New → Blueprint**, pick this repository, then paste `ANTHROPIC_API_KEY` when asked. Render runs `node server.js` and checks `/api/health`. Guides written on the server are kept until it restarts; the ones committed in `data/guides.json` are always there.
 
 ## Project layout
 

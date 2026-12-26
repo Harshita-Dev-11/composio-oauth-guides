@@ -18,6 +18,11 @@ const API_KEY = process.env.ANTHROPIC_API_KEY || '';
 const MODEL = process.env.CLAUDE_MODEL || 'claude-sonnet-5-6';
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const DATA_FILE = path.join(__dirname, 'data', 'guides.json');
+// Browsers on these sites may call the API (the GitHub Pages copy of the page).
+const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || 'https://harshita-dev-11.github.io').split(',').map(s => s.trim()).filter(Boolean);
+// Spending guards: new guides per visitor per hour, and in total per day.
+const PER_IP_PER_HOUR = Number(process.env.PER_IP_PER_HOUR) || 5;
+const PER_DAY = Number(process.env.PER_DAY) || 60;
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
 
@@ -94,6 +99,28 @@ async function research(q) {
 }
 
 // ---------- http ----------
+function cors(req, res) {
+  const o = req.headers.origin;
+  if (o && ALLOWED_ORIGINS.includes(o)) {
+    res.setHeader('Access-Control-Allow-Origin', o);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  }
+}
+
+const hits = new Map(); // ip -> [timestamps]
+let day = new Date().toISOString().slice(0, 10), dayCount = 0;
+function allowGenerate(ip) {
+  const now = Date.now(), today = new Date().toISOString().slice(0, 10);
+  if (today !== day) { day = today; dayCount = 0; }
+  if (dayCount >= PER_DAY) return 'The daily limit for new guides has been reached. Try again tomorrow, or open a saved guide.';
+  const list = (hits.get(ip) || []).filter(t => now - t < 3600_000);
+  if (list.length >= PER_IP_PER_HOUR) return 'Hourly limit reached for new guides from this connection. Try again later.';
+  list.push(now); hits.set(ip, list); dayCount++;
+  return null;
+}
+
 function send(res, code, obj) {
   res.writeHead(code, { 'content-type': 'application/json' });
   res.end(JSON.stringify(obj));
@@ -111,8 +138,12 @@ const busy = new Set();
 
 http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`);
+  if (url.pathname.startsWith('/api/')) {
+    cors(req, res);
+    if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
+  }
   try {
-    if (url.pathname === '/api/health') return send(res, 200, { ok: true, agent: Boolean(API_KEY), model: MODEL });
+    if (url.pathname === '/api/health') return send(res, 200, { ok: true, agent: Boolean(API_KEY), model: MODEL, guidesToday: dayCount, dailyLimit: PER_DAY });
     if (url.pathname === '/api/guides' && req.method === 'GET') return send(res, 200, loadGuides());
     if (url.pathname.startsWith('/api/guides/') && req.method === 'GET') {
       const g = loadGuides()[decodeURIComponent(url.pathname.slice(12))];
@@ -127,6 +158,9 @@ http.createServer(async (req, res) => {
       const saved = loadGuides()[id];
       if (saved) return send(res, 200, { guide: saved, cached: true });
       if (busy.has(id)) return send(res, 429, { error: 'A guide for this app is already being written. Try again in a minute.' });
+      const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+      const limited = allowGenerate(ip);
+      if (limited) return send(res, 429, { error: limited });
       busy.add(id);
       try {
         const guide = await research(name);
