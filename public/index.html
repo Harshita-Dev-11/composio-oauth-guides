@@ -213,7 +213,7 @@ async function generate(q){
 $('#genForm').addEventListener('submit',e=>{e.preventDefault();const q=$('#appIn').value.trim();if(!q)return;const g=findLib(q);
  if(g){location.hash='app-'+g.id;$('#status').textContent='';return}
  if(gen[slug(q)]){location.hash='gen-'+slug(q);return}
- if(!serverOk){$('#status').innerHTML='No guide for '+esc(q)+' yet. The live agent is not running in this static copy; try it in the <a href="'+ARTIFACT+'" target="_blank" rel="noopener">hosted version</a>.';return}
+ if(!serverOk){const u=ARTIFACT+'#lookup-'+encodeURIComponent(slug(q));$('#status').innerHTML='No saved guide for '+esc(q)+' yet. <a href="'+u+'" target="_blank" rel="noopener"><b>Write it live with the agent \u2192</b></a> (opens the hosted version; sign in to Claude to run it).';window.open(u,'_blank','noopener');return}
  generate(q);});
 
 let serverOk=false;
