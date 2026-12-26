@@ -199,36 +199,61 @@ $('#filters').addEventListener('click',e=>{const b=e.target.closest('button[data
 const slug=s=>String(s).toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/\.(com|io|so|ai|dev|app|co|org|net)(\/.*)?$/,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40);
 function findLib(q){const s=slug(q);return G.find(g=>g.id===s||slug(g.name).startsWith(s)||slug(g.site)===s||g.name.toLowerCase().includes(q.toLowerCase()))}
 
+// Where the live agent runs: same origin when this page is served by server.js;
+// the hosted server when this page is the static GitHub Pages copy.
+// Set to the hosted server's URL (e.g. https://composio-oauth-guides.onrender.com) after deploying render.yaml.
+const HOSTED_API='';
+const IS_STATIC=/github\.io$/.test(location.hostname);
+const HOSTED=IS_STATIC&&!!HOSTED_API;
+const API=IS_STATIC?HOSTED_API:'';
+const REPO='https://github.com/Harshita-Dev-11/composio-oauth-guides';
+let serverOk=false;
+
+async function wake(){
+ // The free host sleeps when idle; the first request can take up to about a minute.
+ const t0=Date.now();
+ const tick=setInterval(()=>{$('#status').textContent='Waking up the agent (free server, first lookup can take up to a minute)\u2026 '+Math.round((Date.now()-t0)/1000)+'s'},1000);
+ try{for(let i=0;i<8;i++){try{const r=await fetch(API+'/api/health',{cache:'no-store'});if(r.ok){const h=await r.json();return h}}catch(e){}await new Promise(r=>setTimeout(r,8000))}return null}
+ finally{clearInterval(tick)}
+}
 async function generate(q){
  $('#prog').style.display='block';$('#goBtn').disabled=true;
- const t0=Date.now();const tick=setInterval(()=>{$('#status').textContent='Researching '+q+': reading the provider\u2019s developer docs\u2026 ('+Math.round((Date.now()-t0)/1000)+'s)'},1000);
+ let tick;
  try{
-  const res=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q})});
+  if(HOSTED){const h=await wake();if(!h)throw new Error('the live agent server did not respond. Try again in a minute.');if(!h.agent)throw new Error('the live agent is not configured on the server yet.');}
+  const t0=Date.now();tick=setInterval(()=>{$('#status').textContent='Researching '+q+': reading the provider\u2019s developer docs\u2026 ('+Math.round((Date.now()-t0)/1000)+'s)'},1000);
+  const res=await fetch(API+'/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q})});
   const body=await res.json().catch(()=>({}));
   if(!res.ok)throw new Error(body.error||('Server returned '+res.status));
   const g=body.guide;gen[g.id]=g;$('#status').textContent='';location.hash='gen-'+g.id;
- }catch(e){$('#status').textContent='Could not generate a guide: '+(e?.message||'unknown error');}
- finally{clearInterval(tick);$('#prog').style.display='none';$('#goBtn').disabled=false;}
+ }catch(e){$('#status').innerHTML='Could not generate a guide: '+esc(e?.message||'unknown error')+' You can also watch the <a href="'+REPO+'#live-agent-demo" target="_blank" rel="noopener">recording of the agent writing a guide</a>.';}
+ finally{if(tick)clearInterval(tick);$('#prog').style.display='none';$('#goBtn').disabled=false;}
 }
 $('#genForm').addEventListener('submit',e=>{e.preventDefault();const q=$('#appIn').value.trim();if(!q)return;const g=findLib(q);
  if(g){location.hash='app-'+g.id;$('#status').textContent='';return}
  if(gen[slug(q)]){location.hash='gen-'+slug(q);return}
- if(!serverOk){$('#status').innerHTML='No saved guide for '+esc(q)+' yet. This copy is static, so the live agent is off here. Run the project with an API key to generate it (see the <a href="'+REPO+'#run-it" target="_blank" rel="noopener">README</a>), or watch the <a href="'+REPO+'#live-agent-demo" target="_blank" rel="noopener">recording of the agent writing a guide</a>.';return}
+ if(IS_STATIC&&!HOSTED){$('#status').innerHTML='No saved guide for '+esc(q)+' yet. This copy is static, so the live agent is off here. Run the project with an API key to generate it (see the <a href="'+REPO+'#run-it" target="_blank" rel="noopener">README</a>), or watch the <a href="'+REPO+'#live-agent-demo" target="_blank" rel="noopener">recording of the agent writing a guide</a>.';return}
  generate(q);});
 
-let serverOk=false;
-const REPO='https://github.com/Harshita-Dev-11/composio-oauth-guides';
 async function getSaved(){
- try{const r=await fetch('/api/guides');if(r.ok&&(r.headers.get('content-type')||'').includes('json')){serverOk=true;return await r.json()}}catch(e){}
- try{const r=await fetch('../data/guides.json');if(r.ok)return await r.json()}catch(e){}
- return {};
+ let all={};
+ if(!IS_STATIC){try{const r=await fetch('/api/guides');if(r.ok&&(r.headers.get('content-type')||'').includes('json')){serverOk=true;return await r.json()}}catch(e){}}
+ try{const r=await fetch('../data/guides.json');if(r.ok)all=await r.json()}catch(e){}
+ return all;
 }
-async function loadGen(id){const all=await getSaved();if(all[id]){gen[id]=all[id];route()}}
+async function mergeHosted(){
+ // Pick up guides written on the hosted server since the last deploy (does not block the page).
+ if(!HOSTED)return;
+ try{const ctl=new AbortController();setTimeout(()=>ctl.abort(),4000);const r=await fetch(API+'/api/guides',{signal:ctl.signal});if(r.ok){const all=await r.json();Object.values(all).forEach(v=>{if(v&&v.id&&!gen[v.id])gen[v.id]=v});route()}}catch(e){}
+}
+async function loadGen(id){const all=await getSaved();if(all[id]){gen[id]=all[id];route();return}
+ if(HOSTED){try{const r=await fetch(API+'/api/guides/'+encodeURIComponent(id));if(r.ok){gen[id]=await r.json();route()}}catch(e){}}}
 drawLib();route();
 (async()=>{const all=await getSaved();Object.values(all).forEach(v=>{if(v&&v.id)gen[v.id]=v});route();
+ if(IS_STATIC&&!HOSTED){$('#hint').innerHTML='Apps in the library open instantly. This copy is static; the live agent runs when the project server is started with an API key (see the <a href="'+REPO+'#run-it" target="_blank" rel="noopener">README</a>).';return}
+ if(HOSTED){$('#hint').textContent='Apps in the library open instantly. For anything else, the agent researches the provider\u2019s current docs and writes a new guide (the free server may take up to a minute to wake).';mergeHosted();return}
  let agent=false;if(serverOk){try{agent=(await fetch('/api/health').then(r=>r.json())).agent}catch(e){}}
- if(!serverOk)$('#hint').innerHTML='Apps in the library open instantly. This copy is static; the live agent runs when the project server is started with an API key (see the <a href="'+REPO+'#run-it" target="_blank" rel="noopener">README</a>).';
- else if(!agent)$('#hint').textContent='Apps in the library open instantly. The live agent needs ANTHROPIC_API_KEY set in .env on the server.';
+ if(!agent)$('#hint').textContent='Apps in the library open instantly. The live agent needs ANTHROPIC_API_KEY set in .env on the server.';
 })();
 }
 </script>
