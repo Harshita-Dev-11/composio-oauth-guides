@@ -11,6 +11,7 @@ Approach note: [`docs/approach-note.pdf`](docs/approach-note.pdf) · Development
 - **Guide library (8 apps):** GitHub, Notion, Slack, HubSpot, Zoom, Microsoft 365, LinkedIn and Google, chosen so each kind of approval process appears once, from no review (GitHub) to a paid security assessment (Google restricted scopes).
 - **Live lookup:** type any app name or website. The server asks Claude, with web search turned on, to read the provider's current developer docs and return a guide in the same structure. Each new guide is saved to `data/guides.json`, so the next lookup opens instantly.
 - **Every guide shows:** difficulty (1–5), a one-line verdict, time to work in your own account vs. time until public users can authorize, a timeline split by phase and owner, requirements, steps tagged *agent / you / both*, nuances, common blockers with fixes, and evidence (tested, sourced, uncertain).
+- **Know what to do next:** a Start here / Next step box points to the first unfinished step, and steps can be ticked off as you go.
 - **Shareable:** each guide has its own link (`#app-<id>` or `#gen-<id>`) and can be copied as Markdown.
 
 ## Run it

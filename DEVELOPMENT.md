@@ -114,6 +114,7 @@ Node server (server.js, no dependencies)
 - **Guide view:** verdict, readiness panel, timeline bars, steps with role badges, requirements and nuances, blockers, agent vs human, sources and evidence.
 - **Routing by URL hash:** `#app-<id>` for library guides and `#gen-<id>` for generated ones, so every guide has a shareable link.
 - **Copy as Markdown** turns any guide into text for a ticket, doc or README.
+- **Start here / Next step:** each guide highlights the first step not yet done. Steps can be ticked off; progress is kept in the browser (per guide), so a developer can come back and continue.
 - All dynamic text is escaped before rendering, and only `https://` links are rendered as links.
 
 ### 4.2 Server (`server.js`)
@@ -154,6 +155,8 @@ The agent is asked to read the provider's current official developer docs and re
 | 8 | Noticed generated text used first person ("I found"); added an impersonal-tone rule to the prompt and corrected the saved Calendly guide. |
 | 9 | Moved the project to a standalone Node server with a file store, so it runs locally in VS Code with an Anthropic API key. |
 | 10 | Wrote the README, approach note and this document. |
+| 11 | Cross-checked the build against the brief. Added the Start here / Next step box and step tick-offs, so a developer always sees what to do next. |
+| 12 | Re-checked key figures against current provider sources and corrected three guides: Zoom (December 2026 review response times and beta sharing limits), HubSpot (initial listing review within 10 business days) and Google (brand verification of 2–3 business days). |
 
 ---
 
@@ -171,6 +174,8 @@ The agent is asked to read the provider's current official developer docs and re
 | Live agent against the real Claude API (hosted version, Calendly) | Passed: about 30 seconds, full guide, 10 sources, 6 uncertain items |
 | Live agent against the real Claude API from the local server | Not yet run; needs an API key in `.env` |
 | Mobile layout (headless phone-size viewport) | Checked visually |
+| Next step box updates when a step is ticked, and progress survives a reload | Passed |
+| Static copy on GitHub Pages loads the library and the saved Calendly guide without the server | Passed |
 
 **What "tested" does not cover:** no OAuth app was registered or submitted for review with any provider. All provider-side claims are sourced from documentation, not verified by doing.
 
@@ -185,7 +190,17 @@ The agent is asked to read the provider's current official developer docs and re
 
 ---
 
-## 8. Next steps
+## 8. Path to 100 guides
+
+The brief's goal is 100 apps. The same pipeline scales without changing the page:
+
+1. **Seed list:** pick 100 apps by integration demand (for example the most requested toolkits on an integrations platform), grouped by approval model.
+2. **Generate:** run the live agent over the list in batches; every draft uses the same structure and lands in `data/guides.json`.
+3. **Review queue:** a person checks each draft's sources, difficulty score and timeline before it joins the library; drafts with thin sources or many uncertain items get priority.
+4. **Test where practical:** for providers with self-serve sign-up, an agent registers a test OAuth app and records what actually happened (fields asked for, warnings shown, whether outside users can authorize), which moves claims from sourced to tested.
+5. **Keep fresh:** re-run the agent on a schedule and flag guides whose answers or sources changed.
+
+## 9. Next steps
 
 1. **Sourced → tested:** run real submissions for Google, Microsoft and LinkedIn and record actual waits.
 2. **Real wait data:** ask developers how long approval took and show that next to the official figure.
@@ -195,7 +210,7 @@ The agent is asked to read the provider's current official developer docs and re
 
 ---
 
-## 9. Running locally
+## 10. Running locally
 
 ```bash
 cp .env.example .env      # add ANTHROPIC_API_KEY
