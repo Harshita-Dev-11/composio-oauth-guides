@@ -59,7 +59,7 @@ docs/approach-note.pdf
 
 ## Tested, sourced, uncertain
 
-- **Tested:** GitHub was tested hands-on. A test OAuth app was registered on a personal account; it was created instantly with no review, the consent screen worked straight away, and a wrong redirect URI was rejected. Testing also corrected the guide: GitHub OAuth apps now accept up to 10 redirect URIs, not one. The other seven providers need business accounts, paid programmes or review submissions, so their guides are sourced only. Generated guides are never marked tested. Evidence: [`docs/evidence/github-consent-screen.jpg`](docs/evidence/github-consent-screen.jpg).
+- **Tested hands-on (3 of 8):** GitHub, Slack and Google were set up for real on personal accounts. GitHub and Slack apps went live to outside users instantly with no review; Google's client was created in Testing mode with its 100-user lifetime cap. Testing corrected the GitHub guide (up to 10 redirect URIs, not one) and added findings the docs do not mention, such as Google's client secret being shown only once and Slack's share link staying off until a redirect URL is saved. Evidence: [`docs/evidence/`](docs/evidence/). Notion, HubSpot, Zoom, Microsoft and LinkedIn need business accounts, paid programmes or review submissions, so their guides are sourced only. Generated guides are never marked tested.
 - **Sourced:** library content comes from each provider's developer documentation and published review times; links are in each guide.
 - **Uncertain:** each guide lists what the docs leave vague or what is likely to change.
 - The live lookup was checked end to end twice: Calendly (about 30 seconds, 10 cited sources) and Asana (about a minute, 10 cited sources).

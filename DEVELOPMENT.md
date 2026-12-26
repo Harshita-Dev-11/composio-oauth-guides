@@ -159,7 +159,7 @@ The agent is asked to read the provider's current official developer docs and re
 | 12 | Re-checked key figures against current provider sources and corrected three guides: Zoom (December 2026 review response times and beta sharing limits), HubSpot (initial listing review within 10 business days) and Google (brand verification of 2–3 business days). |
 | 13 | Registered a test GitHub OAuth app to check the guide by doing; corrected the redirect URI limit and added the consent-screen trust labels. |
 | 14 | Ran the live agent on asana.com and recorded it as a demo for the README. |
-| 15 | Started Slack and Google Cloud tests; both stopped at gates that need the account owner (an organisation workspace, a Terms of Service screen). Findings added to the guides as partial checks. The static site now explains how to run the agent instead of linking to the author's private copy. |
+| 15 | Tested Slack and Google hands-on on personal accounts (the owner created the Slack workspace and accepted Google's terms). Findings added to both guides. The static site now explains how to run the agent instead of linking to the author's private copy. |
 
 ---
 
@@ -193,11 +193,30 @@ The agent is asked to read the provider's current official developer docs and re
 
 This test corrected the guide, which had said OAuth apps allow only one callback URL. Screenshot: `docs/evidence/github-consent-screen.jpg`.
 
-**Partial hands-on checks (26 Dec 2026):**
-- **Slack:** the Create new app dialog was opened and recorded: it now offers templates (AI agent, starter app), manifest import and a ready-made prompt for coding agents. The app was not created because the only workspace available belonged to an organisation, where a test app would be visible to its admins.
-- **Google Cloud:** a first-time account must accept the Google Cloud Terms of Service and choose a country before it can create a project. The test stopped there, because accepting legal terms is the account owner's decision.
+**Hands-on provider test (Slack, 26 Dec 2026, personal workspace):**
 
-**What "tested" does not cover:** the other seven providers were not tested hands-on, because they need business accounts, paid partner programmes or review submissions. Their claims are sourced from documentation.
+| Check | Result |
+|---|---|
+| Create new app | Created instantly with no review; dialog offers templates, manifest import and a ready-made coding-agent prompt |
+| Manage Distribution checklist | Features enabled, OAuth redirect URL, hard-coded information removed (self-declaration), HTTPS |
+| Share link before a redirect URL | Disabled until one HTTPS redirect URL is saved |
+| Activate public distribution | Worked immediately; Add to Slack button and shareable authorize URL shown; no review |
+| Marketplace Agreement banner | Only needed for Marketplace listing; not accepted |
+
+**Hands-on provider test (Google, 26 Dec 2026, personal account):**
+
+| Check | Result |
+|---|---|
+| First visit to Google Cloud | Owner accepted Google Cloud Terms of Service and picked a country |
+| Google Auth Platform setup | Four steps; final step needs agreement to the Google API Services User Data Policy (ticked by the account owner) |
+| Audience | Internal only for Workspace organisations; personal account must use External, which starts in Testing |
+| Testing mode | 100-user cap over the app's lifetime, test users only; Publish disabled until Branding is complete |
+| Create Web OAuth client | Instant; client secret shown once only; settings may take 5 minutes to a few hours; new "AI-powered agent" option |
+| Sensitive or restricted scopes | Not submitted; review and CASA steps remain sourced |
+
+Screenshots: `docs/evidence/slack-distribution-active.jpg`, `docs/evidence/google-audience-testing.jpg`.
+
+**What "tested" does not cover:** Notion, HubSpot, Zoom, Microsoft and LinkedIn were not tested hands-on, because they need business accounts, paid partner programmes or review submissions. Google's sensitive-scope review and CASA were not submitted. These claims are sourced from documentation.
 
 ---
 
